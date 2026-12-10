@@ -248,14 +248,17 @@ fun ClothesStudioScreen(
                 overflow = TextOverflow.Ellipsis,
                 modifier = Modifier.weight(1f).padding(end = 8.dp)
             )
-            FilterChip(
-                selected = useWearableNeutrals,
+                        FilterChip(
+                selected = true,
                 onClick = {
-                    activePreset = null
+                    val tones = listOf("Warm", "Cool", "Neutral")
+                    val next = tones[(tones.indexOf(detectedUndertone) + 1) % tones.size]
+                    detectedUndertone = next
                     bottomOverrideIndex = -1
-                    useWearableNeutrals = !useWearableNeutrals
+                    scanStatus = "$next Undertone Selected"
+                    activePreset = getCuratedOutfits(next, selectedOccasion).firstOrNull()
                 },
-                label = { Text("Neutrals", maxLines = 1) }
+                label = { Text(detectedUndertone, maxLines = 1) }
             )
         }
         GoldenRatioProportionCard(palette = outfitPalette)
