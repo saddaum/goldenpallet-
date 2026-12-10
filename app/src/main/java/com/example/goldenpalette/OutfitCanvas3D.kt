@@ -397,7 +397,7 @@ fun LiveOutfitCanvas(
                             listOf(0.27f, 0.34f, 0.41f).forEach { by ->
                                 drawCircle(inkColor, 2.2.dp.toPx(), o(0.50f, by))
                             }
-                            drawRoundRect(inkColor.copy(alpha = 0.5f), o(0.375f, 0.285f), sz(0.075f, 0.065f), CornerRadius(4f, 4f),
+                            drawRoundRect(inkColor.copy(alpha = 0.5f), o(0.375f, 0.285f), sz(0.075f, 0.065f), CornerRadius(4f, 4f),style = Stroke(1.4.dp.toPx()))
                                                        drawRoundRect(inkColor.copy(alpha = 0.5f), o(0.375f, 0.285f), sz(0.075f, 0.065f), CornerRadius(4f, 4f), style = Stroke(1.4.dp.toPx()))
                         }
                     }
