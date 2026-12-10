@@ -6,6 +6,7 @@ import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -15,6 +16,7 @@ import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.luminance
 import androidx.compose.ui.text.font.FontWeight
@@ -58,6 +60,35 @@ fun GoldenPaletteScreen() {
     var errorMsg by remember { mutableStateOf<String?>(null) }
     var palette by remember { mutableStateOf<PaletteResult?>(generateGoldenPalette("#FF5733")) }
 
+    val startHsv = FloatArray(3)
+    AndroidColor.colorToHSV(AndroidColor.parseColor("#FF5733"), startHsv)
+    var hue by remember { mutableStateOf(startHsv[0]) }
+    var sat by remember { mutableStateOf(startHsv[1]) }
+    var bri by remember { mutableStateOf(startHsv[2]) }
+
+    val applyHsv = { h: Float, s: Float, v: Float ->
+        hue = h
+        sat = s
+        bri = v
+        val colorInt = AndroidColor.HSVToColor(floatArrayOf(h, s, v))
+        input = toHex(colorInt)
+        palette = generateGoldenPalette(input)
+        errorMsg = null
+    }
+
+    val chartHues = listOf(0f, 30f, 60f, 90f, 120f, 150f, 180f, 210f, 240f, 270f, 300f, 330f)
+    val chartRows = listOf(
+        Pair(0.30f, 1.0f),
+        Pair(0.60f, 1.0f),
+        Pair(1.00f, 1.0f),
+        Pair(1.00f, 0.75f),
+        Pair(1.00f, 0.50f),
+        Pair(0.60f, 0.35f)
+    )
+    val rainbow = (0..360 step 30).map {
+        Color(AndroidColor.HSVToColor(floatArrayOf(it.toFloat(), 1f, 1f)))
+    }
+
     Column(
         modifier = Modifier
             .fillMaxSize()
@@ -71,6 +102,71 @@ fun GoldenPaletteScreen() {
             fontWeight = FontWeight.Bold
         )
 
+        Text(text = "Pick a colour from the chart", fontSize = 14.sp, fontWeight = FontWeight.Medium)
+
+        Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
+            chartRows.forEach { row ->
+                Row(modifier = Modifier.fillMaxWidth()) {
+                    chartHues.forEach { h ->
+                        val c = Color(AndroidColor.HSVToColor(floatArrayOf(h, row.first, row.second)))
+                        Box(
+                            modifier = Modifier
+                                .weight(1f)
+                                .aspectRatio(1f)
+                                .padding(1.dp)
+                                .clip(RoundedCornerShape(6.dp))
+                                .background(c)
+                                .clickable { applyHsv(h, row.first, row.second) }
+                        )
+                    }
+                }
+            }
+            Row(modifier = Modifier.fillMaxWidth()) {
+                for (i in 0 until 12) {
+                    val v = 1f - (i / 11f)
+                    val c = Color(AndroidColor.HSVToColor(floatArrayOf(0f, 0f, v)))
+                    Box(
+                        modifier = Modifier
+                            .weight(1f)
+                            .aspectRatio(1f)
+                            .padding(1.dp)
+                            .clip(RoundedCornerShape(6.dp))
+                            .background(c)
+                            .border(0.5.dp, Color.LightGray, RoundedCornerShape(6.dp))
+                            .clickable { applyHsv(hue, 0f, v) }
+                    )
+                }
+            }
+        }
+
+        Text(text = "Fine tune", fontSize = 14.sp, fontWeight = FontWeight.Medium)
+
+        Box(
+            modifier = Modifier
+                .fillMaxWidth()
+                .height(12.dp)
+                .clip(RoundedCornerShape(6.dp))
+                .background(Brush.horizontalGradient(rainbow))
+        )
+        Text(text = "Hue", fontSize = 12.sp)
+        Slider(
+            value = hue,
+            onValueChange = { applyHsv(it, sat, bri) },
+            valueRange = 0f..360f
+        )
+        Text(text = "Saturation", fontSize = 12.sp)
+        Slider(
+            value = sat,
+            onValueChange = { applyHsv(hue, it, bri) },
+            valueRange = 0f..1f
+        )
+        Text(text = "Brightness", fontSize = 12.sp)
+        Slider(
+            value = bri,
+            onValueChange = { applyHsv(hue, sat, it) },
+            valueRange = 0f..1f
+        )
+
         Row(
             verticalAlignment = Alignment.CenterVertically,
             horizontalArrangement = Arrangement.spacedBy(8.dp)
@@ -78,15 +174,20 @@ fun GoldenPaletteScreen() {
             OutlinedTextField(
                 value = input,
                 onValueChange = { input = it },
-                label = { Text("Color Name or HEX") },
-                placeholder = { Text("e.g. #FF5733 or Coral") },
+                label = { Text("Or type Color Name / HEX") },
                 modifier = Modifier.weight(1f),
                 singleLine = true
             )
             Button(
                 onClick = {
+                    val parsed = parseColorInput(input.trim())
                     val result = generateGoldenPalette(input.trim())
-                    if (result != null) {
+                    if (parsed != null && result != null) {
+                        val hsv = FloatArray(3)
+                        AndroidColor.colorToHSV(parsed, hsv)
+                        hue = hsv[0]
+                        sat = hsv[1]
+                        bri = hsv[2]
                         palette = result
                         errorMsg = null
                     } else {
