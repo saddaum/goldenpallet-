@@ -1,5 +1,6 @@
 package com.example.goldenpalette
 
+import android.graphics.Color as AndroidColor
 import android.os.Bundle
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
@@ -15,17 +16,20 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.luminance
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import android.graphics.Color as AndroidColor
 
 class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         setContent {
             MaterialTheme {
-                Surface(modifier = Modifier.fillMaxSize()) {
+                Surface(
+                    modifier = Modifier.fillMaxSize(),
+                    color = MaterialTheme.colorScheme.background
+                ) {
                     GoldenPaletteScreen()
                 }
             }
@@ -34,17 +38,25 @@ class MainActivity : ComponentActivity() {
 }
 
 data class PaletteResult(
-    val mainHex: String, val mainName: String, val mainColor: Color,
-    val accentHex: String, val accentName: String, val accentColor: Color,
-    val lightHex: String, val lightName: String, val lightColor: Color,
-    val darkHex: String, val darkName: String, val darkColor: Color
+    val mainHex: String,
+    val mainName: String,
+    val mainColor: Color,
+    val accentHex: String,
+    val accentName: String,
+    val accentColor: Color,
+    val lightHex: String,
+    val lightName: String,
+    val lightColor: Color,
+    val darkHex: String,
+    val darkName: String,
+    val darkColor: Color
 )
 
 @Composable
 fun GoldenPaletteScreen() {
-    var input by remember { mutableStateOf("#2E8B57") }
+    var input by remember { mutableStateOf("#FF5733") }
     var errorMsg by remember { mutableStateOf<String?>(null) }
-    var palette by remember { mutableStateOf(generateGoldenPalette("#2E8B57")) }
+    var palette by remember { mutableStateOf<PaletteResult?>(generateGoldenPalette("#FF5733")) }
 
     Column(
         modifier = Modifier
@@ -80,110 +92,58 @@ fun GoldenPaletteScreen() {
                     } else {
                         errorMsg = "Enter a valid HEX (#RRGGBB) or color name."
                     }
-                },
-                modifier = Modifier.height(56.dp)
+                }
             ) {
                 Text("Generate")
             }
         }
 
         errorMsg?.let {
-            Text(text = it, color = MaterialTheme.colorScheme.error, fontSize = 14.sp)
+            Text(
+                text = it,
+                color = MaterialTheme.colorScheme.error,
+                fontSize = 13.sp
+            )
         }
 
         palette?.let { p ->
-            Card(
-                modifier = Modifier.fillMaxWidth(),
-                shape = RoundedCornerShape(12.dp)
-            ) {
-                Column(
-                    modifier = Modifier.padding(16.dp),
-                    verticalArrangement = Arrangement.spacedBy(12.dp)
-                ) {
-                    ColorRow("MAIN", p.mainName, p.mainHex, p.mainColor)
-                    ColorRow("ACCENT", p.accentName, p.accentHex, p.accentColor)
-                    ColorRow("LIGHT", p.lightName, p.lightHex, p.lightColor)
-                    ColorRow("DARK", p.darkName, p.darkHex, p.darkColor)
-                }
-            }
-
-            Text(
-                text = "Website Preview",
-                fontSize = 18.sp,
-                fontWeight = FontWeight.SemiBold
-            )
-
-            Box(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .clip(RoundedCornerShape(12.dp))
-                    .background(p.lightColor)
-                    .border(1.dp, Color.LightGray, RoundedCornerShape(12.dp))
-                    .padding(20.dp)
-            ) {
-                Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
-                    Box(
-                        modifier = Modifier
-                            .clip(RoundedCornerShape(6.dp))
-                            .background(p.accentColor)
-                            .padding(horizontal = 10.dp, vertical = 4.dp)
-                    ) {
-                        Text(
-                            text = "NEW FEATURE • HIGHLIGHT",
-                            color = if (isColorDark(p.accentColor)) Color.White else Color.Black,
-                            fontSize = 11.sp,
-                            fontWeight = FontWeight.Bold
-                        )
-                    }
-
-                    Text(
-                        text = "Built with the Golden Ratio",
-                        color = p.darkColor,
-                        fontSize = 22.sp,
-                        fontWeight = FontWeight.Bold
-                    )
-                    Text(
-                        text = "This preview uses LIGHT for the background, DARK for readable typography, MAIN for primary actions, and ACCENT for visual highlights.",
-                        color = p.darkColor.copy(alpha = 0.85f),
-                        fontSize = 14.sp,
-                        lineHeight = 20.sp
-                    )
-
-                    Spacer(modifier = Modifier.height(4.dp))
-
-                    Button(
-                        onClick = { },
-                        colors = ButtonDefaults.buttonColors(
-                            containerColor = p.mainColor,
-                            contentColor = if (isColorDark(p.mainColor)) Color.White else Color.Black
-                        ),
-                        shape = RoundedCornerShape(8.dp)
-                    ) {
-                        Text("Primary Action (MAIN)", fontWeight = FontWeight.SemiBold)
-                    }
-                }
-            }
+            ColorCard("MAIN", p.mainName, p.mainHex, p.mainColor)
+            ColorCard("ACCENT (137.5° golden angle)", p.accentName, p.accentHex, p.accentColor)
+            ColorCard("LIGHT", p.lightName, p.lightHex, p.lightColor)
+            ColorCard("DARK", p.darkName, p.darkHex, p.darkColor)
         }
     }
 }
 
 @Composable
-fun ColorRow(label: String, name: String, hex: String, color: Color) {
+fun ColorCard(label: String, name: String, hex: String, color: Color) {
+    val textColor = if (color.luminance() > 0.5f) Color.Black else Color.White
+    val shape = RoundedCornerShape(12.dp)
+
     Row(
-        verticalAlignment = Alignment.CenterVertically,
-        horizontalArrangement = Arrangement.spacedBy(12.dp),
-        modifier = Modifier.fillMaxWidth()
+        modifier = Modifier
+            .fillMaxWidth()
+            .clip(shape)
+            .background(color)
+            .border(1.dp, Color.LightGray, shape)
+            .padding(16.dp),
+        verticalAlignment = Alignment.CenterVertically
     ) {
-        Box(
-            modifier = Modifier
-                .size(40.dp)
-                .clip(RoundedCornerShape(8.dp))
-                .background(color)
-                .border(1.dp, Color.Gray.copy(alpha = 0.4f), RoundedCornerShape(8.dp))
-        )
-        Column {
-            Text(text = "$label: $name + $hex", fontWeight = FontWeight.Bold, fontSize = 14.sp)
+        Column(modifier = Modifier.weight(1f)) {
+            Text(text = label, color = textColor, fontSize = 12.sp)
+            Text(
+                text = name,
+                color = textColor,
+                fontSize = 18.sp,
+                fontWeight = FontWeight.Bold
+            )
         }
+        Text(
+            text = hex,
+            color = textColor,
+            fontSize = 16.sp,
+            fontWeight = FontWeight.Medium
+        )
     }
 }
 
@@ -267,3 +227,13 @@ fun getColorName(h: Float, s: Float, b: Float): String {
         h < 40f -> "Orange"
         h < 65f -> "Yellow"
         h < 150f -> "Green"
+        h < 190f -> "Emerald"
+        h < 210f -> "Teal"
+        h < 255f -> "Blue"
+        h < 285f -> "Indigo"
+        h < 315f -> "Purple"
+        else -> "Magenta"
+    }
+
+    return prefix + base
+}
