@@ -121,6 +121,7 @@ fun ClothesStudioScreen(
                 }
             }
         }
+
         // 2. Occasion Filter + Recommended Looks
         Text("Recommended Looks ($detectedUndertone)", fontSize = 17.sp, fontWeight = FontWeight.Bold, color = Color.White)
 
@@ -185,7 +186,15 @@ fun ClothesStudioScreen(
             horizontalArrangement = Arrangement.SpaceBetween,
             verticalAlignment = Alignment.CenterVertically
         ) {
-            Text("Live 3D Outfit Studio", fontSize = 18.sp, fontWeight = FontWeight.Bold, color = Color.White)
+            Text(
+                "Live 3D Outfit Studio",
+                fontSize = 18.sp,
+                fontWeight = FontWeight.Bold,
+                color = Color.White,
+                maxLines = 1,
+                overflow = TextOverflow.Ellipsis,
+                modifier = Modifier.weight(1f).padding(end = 8.dp)
+            )
             OutlinedButton(
                 onClick = { bottomOverrideIndex = (bottomOverrideIndex + 1) % bottomOptions.size },
                 contentPadding = PaddingValues(horizontal = 10.dp, vertical = 4.dp),
@@ -230,7 +239,15 @@ fun ClothesStudioScreen(
             horizontalArrangement = Arrangement.SpaceBetween,
             verticalAlignment = Alignment.CenterVertically
         ) {
-            Text("Golden Ratio Outfit", fontSize = 18.sp, fontWeight = FontWeight.Bold, color = Color.White)
+            Text(
+                "Golden Ratio Outfit",
+                fontSize = 18.sp,
+                fontWeight = FontWeight.Bold,
+                color = Color.White,
+                maxLines = 1,
+                overflow = TextOverflow.Ellipsis,
+                modifier = Modifier.weight(1f).padding(end = 8.dp)
+            )
             FilterChip(
                 selected = useWearableNeutrals,
                 onClick = {
@@ -238,7 +255,7 @@ fun ClothesStudioScreen(
                     bottomOverrideIndex = -1
                     useWearableNeutrals = !useWearableNeutrals
                 },
-                label = { Text("Wearable Neutrals", maxLines = 1) }
+                label = { Text("Neutrals", maxLines = 1) }
             )
         }
         GoldenRatioProportionCard(palette = outfitPalette)
