@@ -1,4 +1,4 @@
-package com.example.goldenpalette // <-- Match your package name
+package com.example.goldenpalette
 
 import android.content.ClipData
 import android.content.ClipboardManager
@@ -8,9 +8,6 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.ContentCopy
-import androidx.compose.material3.Icon
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
@@ -23,7 +20,6 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import kotlin.math.roundToInt
 
 data class GoldenColorSlot(
     val percentageLabel: String,
@@ -34,23 +30,22 @@ data class GoldenColorSlot(
 )
 
 data class GoldenPalette(
-    val dominant: GoldenColorSlot,   // 61.8%
-    val secondary: GoldenColorSlot,  // 23.6%
-    val accent: GoldenColorSlot      // 14.6%
+    val dominant: GoldenColorSlot,
+    val secondary: GoldenColorSlot,
+    val accent: GoldenColorSlot
 )
 
-// Converts HSV to Compose Color
 fun hsvToColor(hue: Float, sat: Float, value: Float): Color {
-    val c = android.graphics.Color.HSVToColor(floatArrayOf(hue.coerceIn(0f, 360f), sat.coerceIn(0f, 1f), value.coerceIn(0f, 1f)))
+    val c = android.graphics.Color.HSVToColor(
+        floatArrayOf(hue.coerceIn(0f, 360f), sat.coerceIn(0f, 1f), value.coerceIn(0f, 1f))
+    )
     return Color(c)
 }
 
-// Formats Color to #RRGGBB
 fun Color.toHexString(): String {
     return String.format("#%06X", (0xFFFFFF and this.toArgb()))
 }
 
-// Parses either "#337348" or common color names like "Green", "Navy", "Beige"
 fun parseColorInput(input: String): Color? {
     val clean = input.trim().lowercase()
     val namedColors = mapOf(
@@ -69,7 +64,6 @@ fun parseColorInput(input: String): Color? {
     }
 }
 
-// Generates approximate human-readable name from Hue/Sat/Val
 fun getApproximateColorName(hue: Float, sat: Float, value: Float): String {
     if (value < 0.15f) return "Charcoal Black"
     if (sat < 0.12f && value > 0.85f) return "Off-White"
@@ -86,7 +80,6 @@ fun getApproximateColorName(hue: Float, sat: Float, value: Float): String {
     }
 }
 
-// Generates the 61.8% / 23.6% / 14.6% Golden Ratio Palette
 fun generateGoldenPaletteFromColor(
     baseColor: Color,
     isClothesMode: Boolean = false,
@@ -100,11 +93,9 @@ fun generateGoldenPaletteFromColor(
 
     val dominantName = getApproximateColorName(h, s, v)
 
-    // Secondary (23.6%)
     val secondaryColor: Color
     val secondaryName: String
     if (isClothesMode && useWearableNeutrals) {
-        // Pair rich colors with Off-White Chino or Charcoal Trousers
         if (v < 0.55f) {
             secondaryColor = Color(0xFFEFECE6)
             secondaryName = "Off-White Chino"
@@ -113,15 +104,13 @@ fun generateGoldenPaletteFromColor(
             secondaryName = "Charcoal Trouser"
         }
     } else {
-        // Golden angle (+137.5 deg) shifted softly for secondary surface
         val secHue = (h + 30f) % 360f
         secondaryColor = hsvToColor(secHue, (s * 0.25f).coerceIn(0.05f, 0.35f), 0.94f)
         secondaryName = getApproximateColorName(secHue, 0.2f, 0.94f)
     }
 
-    // Accent (14.6%) - Complementary / Golden Angle contrast
     val accHue = (h + 150f) % 360f
-    val accentColor = hsvToColor(accHue, (s.coerceAtLeast(0.45f)), (v.coerceIn(0.4f, 0.75f)))
+    val accentColor = hsvToColor(accHue, s.coerceAtLeast(0.45f), v.coerceIn(0.4f, 0.75f))
     val accentName = getApproximateColorName(accHue, 0.6f, 0.55f)
 
     return GoldenPalette(
@@ -149,7 +138,6 @@ fun generateGoldenPaletteFromColor(
     )
 }
 
-// Reusable Golden Ratio Stacked Card (Fixes the 14.6% text clipping bug!)
 @Composable
 fun GoldenRatioProportionCard(palette: GoldenPalette) {
     val context = LocalContext.current
@@ -162,11 +150,10 @@ fun GoldenRatioProportionCard(palette: GoldenPalette) {
     ) {
         slots.forEach { slot ->
             val textColor = if (slot.color.luminance() > 0.45f) Color(0xFF181818) else Color.White
-            // Minimum height of 68.dp guarantees 14.6% NEVER clips text on any screen size
             val blockHeight = when (slot.percentageLabel) {
                 "61.8%" -> 175.dp
                 "23.6%" -> 92.dp
-                else -> 72.dp
+                else -> 74.dp
             }
 
             Row(
@@ -202,19 +189,18 @@ fun GoldenRatioProportionCard(palette: GoldenPalette) {
                     )
                 }
 
-                Row(verticalAlignment = Alignment.CenterVertically) {
+                Column(horizontalAlignment = Alignment.End) {
                     Text(
                         text = slot.color.toHexString(),
                         color = textColor,
                         fontSize = 15.sp,
                         fontWeight = FontWeight.Bold
                     )
-                    Spacer(modifier = Modifier.width(6.dp))
-                    Icon(
-                        imageVector = Icons.Default.ContentCopy,
-                        contentDescription = "Copy HEX",
-                        tint = textColor.copy(alpha = 0.8f),
-                        modifier = Modifier.size(16.dp)
+                    Text(
+                        text = "TAP TO COPY",
+                        color = textColor.copy(alpha = 0.7f),
+                        fontSize = 9.sp,
+                        fontWeight = FontWeight.SemiBold
                     )
                 }
             }
