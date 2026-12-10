@@ -12,7 +12,7 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.CameraAlt
+import androidx.compose.material.icons.filled.Add
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
@@ -90,7 +90,8 @@ fun ClothesStudioScreen(
                     Text(skinToneLabel, color = Color.LightGray, fontSize = 12.sp)
                 }
                 Button(onClick = { cameraLauncher.launch(null) }) {
-                    Icon(Icons.Default.CameraAlt, contentDescription = "Scan", modifier = Modifier.size(18.dp))
+                    Icon(Icons.Default.Add, contentDescription = "Scan", modifier = Modifier.size(18.dp))
+        
                     Spacer(modifier = Modifier.width(6.dp))
                     Text("Scan")
                 }
