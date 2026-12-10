@@ -257,9 +257,9 @@ fun LiveWebDesignMockup(palette: GoldenPalette) {
     val bg = palette.dominant.color
     val cardBg = palette.secondary.color
     val accent = palette.accent.color
-    val onBg = if (bg.luminance() > 0.45f) Color(0xFF141414) else Color.White
-    val onBg = if (bg.luminance() > 0.45f) Color(0xFF141414) else Color.White
+        val onBg = if (bg.luminance() > 0.45f) Color(0xFF141414) else Color.White
     val onCard = if (cardBg.luminance() > 0.45f) Color(0xFF141414) else Color.White
+
     val onAccent = if (accent.luminance() > 0.45f) Color(0xFF141414) else Color.White
 
     Column(
