@@ -35,11 +35,34 @@ data class GoldenPalette(
     val accent: GoldenColorSlot
 )
 
+data class FourColorPalette(
+    val main: Color,
+    val accent: Color,
+    val light: Color,
+    val dark: Color
+)
+
 fun hsvToColor(hue: Float, sat: Float, value: Float): Color {
     val c = android.graphics.Color.HSVToColor(
         floatArrayOf(hue.coerceIn(0f, 360f), sat.coerceIn(0f, 1f), value.coerceIn(0f, 1f))
     )
     return Color(c)
+}
+
+// Golden-angle 4-colour rule: accent = hue - 137.5 at 95% brightness,
+// light = saturation x 0.382 at 81% brightness, dark = brightness x 0.382.
+fun generateFourColorPalette(baseColor: Color): FourColorPalette {
+    val hsv = FloatArray(3)
+    android.graphics.Color.colorToHSV(baseColor.toArgb(), hsv)
+    val h = hsv[0]
+    val s = hsv[1]
+    val v = hsv[2]
+    return FourColorPalette(
+        main = baseColor,
+        accent = hsvToColor((h - 137.5f + 360f) % 360f, s, 0.95f),
+        light = hsvToColor(h, s * 0.382f, 0.81f),
+        dark = hsvToColor(h, s, v * 0.382f)
+    )
 }
 
 fun Color.toHexString(): String {
@@ -136,6 +159,73 @@ fun generateGoldenPaletteFromColor(
             weight = 0.146f
         )
     )
+}
+
+@Composable
+fun FourColorPaletteCard(palette: FourColorPalette) {
+    val context = LocalContext.current
+    val slots = listOf(
+        Triple("MAIN", "Base / background", palette.main),
+        Triple("ACCENT", "Clickable things only", palette.accent),
+        Triple("LIGHT", "Cards / soft surfaces", palette.light),
+        Triple("DARK", "Shadows / dark surfaces", palette.dark)
+    )
+
+    Column(
+        modifier = Modifier
+            .fillMaxWidth()
+            .clip(RoundedCornerShape(16.dp))
+    ) {
+        slots.forEach { (role, usage, color) ->
+            val textColor = if (color.luminance() > 0.45f) Color(0xFF181818) else Color.White
+            Row(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .height(68.dp)
+                    .background(color)
+                    .clickable {
+                        val hex = color.toHexString()
+                        val clipboard = context.getSystemService(Context.CLIPBOARD_SERVICE) as ClipboardManager
+                        clipboard.setPrimaryClip(ClipData.newPlainText("Color HEX", hex))
+                        Toast.makeText(context, "Copied $hex", Toast.LENGTH_SHORT).show()
+                    }
+                    .padding(horizontal = 16.dp),
+                horizontalArrangement = Arrangement.SpaceBetween,
+                verticalAlignment = Alignment.CenterVertically
+            ) {
+                Column(modifier = Modifier.weight(1f)) {
+                    Text(
+                        text = role,
+                        color = textColor,
+                        fontSize = 15.sp,
+                        fontWeight = FontWeight.Bold,
+                        maxLines = 1
+                    )
+                    Text(
+                        text = usage,
+                        color = textColor.copy(alpha = 0.75f),
+                        fontSize = 11.sp,
+                        maxLines = 1
+                    )
+                }
+
+                Column(horizontalAlignment = Alignment.End) {
+                    Text(
+                        text = color.toHexString(),
+                        color = textColor,
+                        fontSize = 14.sp,
+                        fontWeight = FontWeight.Bold
+                    )
+                    Text(
+                        text = "TAP TO COPY",
+                        color = textColor.copy(alpha = 0.7f),
+                        fontSize = 9.sp,
+                        fontWeight = FontWeight.SemiBold
+                    )
+                }
+            }
+        }
+    }
 }
 
 @Composable

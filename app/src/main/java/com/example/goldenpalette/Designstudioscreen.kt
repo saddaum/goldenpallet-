@@ -44,9 +44,7 @@ fun DesignStudioScreen(
     var selectedExample by remember { mutableStateOf("Web Design") }
 
     val activeColor = remember(seedHue, sat, value) { hsvToColor(seedHue, sat, value) }
-    val livePalette = remember(activeColor) {
-        generateGoldenPaletteFromColor(baseColor = activeColor, isClothesMode = false)
-    }
+    val fourColorPalette = remember(activeColor) { generateFourColorPalette(activeColor) }
 
     val examples = listOf("Web Design", "Mobile App", "Brochure", "Flyer")
 
@@ -70,14 +68,19 @@ fun DesignStudioScreen(
             }
         )
 
-        // 2. Golden Ratio Swatches
+        // 2. Golden-Angle 4-Colour Swatches
         Text(
-            text = "Golden Ratio Design Breakdown",
+            text = "Four-Colour Golden Angle Palette",
             fontSize = 18.sp,
             fontWeight = FontWeight.Bold,
             color = Color.White
         )
-        GoldenRatioProportionCard(palette = livePalette)
+        Text(
+            text = "Accent = hue − 137.5° at 95% brightness • Light = S × 0.382 at 81% • Dark = V × 0.382. Accent only on clickable things.",
+            fontSize = 11.sp,
+            color = Color.Gray
+        )
+        FourColorPaletteCard(palette = fourColorPalette)
 
         // 3. Live Examples Switcher
         Text(
@@ -104,10 +107,10 @@ fun DesignStudioScreen(
 
         // 4. Live Interactive Mockup Canvas
         when (selectedExample) {
-            "Web Design" -> LiveWebDesignMockup(livePalette)
-            "Mobile App" -> LiveMobileAppMockup(livePalette)
-            "Brochure" -> LiveBrochureMockup(livePalette)
-            "Flyer" -> LiveFlyerMockup(livePalette)
+            "Web Design" -> LiveWebDesignMockup(fourColorPalette)
+            "Mobile App" -> LiveMobileAppMockup(fourColorPalette)
+            "Brochure" -> LiveBrochureMockup(fourColorPalette)
+            "Flyer" -> LiveFlyerMockup(fourColorPalette)
         }
 
         Spacer(modifier = Modifier.height(24.dp))
@@ -253,11 +256,12 @@ fun ColorPickerCard(
 
 // --- LIVE MOCKUP 1: WEB DESIGN ---
 @Composable
-fun LiveWebDesignMockup(palette: GoldenPalette) {
-    val bg = palette.dominant.color
-    val cardBg = palette.secondary.color
-    val accent = palette.accent.color
-        val onBg = if (bg.luminance() > 0.45f) Color(0xFF141414) else Color.White
+fun LiveWebDesignMockup(palette: FourColorPalette) {
+    val bg = palette.main
+    val cardBg = palette.light
+    val accent = palette.accent
+    val dark = palette.dark
+    val onBg = if (bg.luminance() > 0.45f) Color(0xFF141414) else Color.White
     val onCard = if (cardBg.luminance() > 0.45f) Color(0xFF141414) else Color.White
 
     val onAccent = if (accent.luminance() > 0.45f) Color(0xFF141414) else Color.White
@@ -300,7 +304,7 @@ fun LiveWebDesignMockup(palette: GoldenPalette) {
                 fontWeight = FontWeight.Bold
             )
             Text(
-                text = "61.8% dominant backdrop paired with clean 23.6% surfaces and 14.6% action focal points.",
+                text = "One base colour, a golden-angle accent, plus light and dark shades. Accent lives only on actions.",
                 color = onBg.copy(alpha = 0.8f),
                 fontSize = 12.sp
             )
@@ -325,7 +329,7 @@ fun LiveWebDesignMockup(palette: GoldenPalette) {
                         .background(cardBg)
                         .padding(10.dp)
                 ) {
-                    Box(modifier = Modifier.size(16.dp).clip(CircleShape).background(accent))
+                    Box(modifier = Modifier.size(16.dp).clip(CircleShape).background(dark))
                     Spacer(modifier = Modifier.height(6.dp))
                     Text(item, color = onCard, fontWeight = FontWeight.Bold, fontSize = 12.sp)
                 }
@@ -336,10 +340,10 @@ fun LiveWebDesignMockup(palette: GoldenPalette) {
 
 // --- LIVE MOCKUP 2: MOBILE APP UI ---
 @Composable
-fun LiveMobileAppMockup(palette: GoldenPalette) {
-    val bg = palette.dominant.color
-    val surface = palette.secondary.color
-    val accent = palette.accent.color
+fun LiveMobileAppMockup(palette: FourColorPalette) {
+    val bg = palette.main
+    val surface = palette.light
+    val accent = palette.accent
     val onBg = if (bg.luminance() > 0.45f) Color(0xFF141414) else Color.White
     val onSurface = if (surface.luminance() > 0.45f) Color(0xFF141414) else Color.White
     val onAccent = if (accent.luminance() > 0.45f) Color(0xFF141414) else Color.White
@@ -386,13 +390,15 @@ fun LiveMobileAppMockup(palette: GoldenPalette) {
 
 // --- LIVE MOCKUP 3: TRI-FOLD BROCHURE ---
 @Composable
-fun LiveBrochureMockup(palette: GoldenPalette) {
-    val p1 = palette.dominant.color
-    val p2 = palette.secondary.color
-    val accent = palette.accent.color
+fun LiveBrochureMockup(palette: FourColorPalette) {
+    val p1 = palette.main
+    val p2 = palette.light
+    val accent = palette.accent
+    val dark = palette.dark
     val onP1 = if (p1.luminance() > 0.45f) Color(0xFF141414) else Color.White
     val onP2 = if (p2.luminance() > 0.45f) Color(0xFF141414) else Color.White
     val onAccent = if (accent.luminance() > 0.45f) Color(0xFF141414) else Color.White
+    val onDark = if (dark.luminance() > 0.45f) Color(0xFF141414) else Color.White
 
     Row(
         modifier = Modifier
@@ -412,7 +418,7 @@ fun LiveBrochureMockup(palette: GoldenPalette) {
         ) {
             Text("01 / SERVICES", color = onP2, fontWeight = FontWeight.Bold, fontSize = 10.sp)
             Text("Editorial layouts with balanced visual hierarchy.", color = onP2.copy(alpha = 0.8f), fontSize = 10.sp)
-            Box(modifier = Modifier.fillMaxWidth().height(6.dp).background(accent))
+            Box(modifier = Modifier.fillMaxWidth().height(6.dp).background(dark))
         }
 
         // Center Panel (Dominant)
@@ -447,11 +453,11 @@ fun LiveBrochureMockup(palette: GoldenPalette) {
                 modifier = Modifier
                     .fillMaxWidth()
                     .height(50.dp)
-                    .background(accent)
+                    .background(dark)
                     .padding(8.dp),
                 contentAlignment = Alignment.BottomStart
             ) {
-                Text("2026 GUIDE", color = onAccent, fontWeight = FontWeight.Bold, fontSize = 10.sp)
+                Text("2026 GUIDE", color = onDark, fontWeight = FontWeight.Bold, fontSize = 10.sp)
             }
             Column(modifier = Modifier.padding(10.dp)) {
                 Text("BRAND\nBROCHURE", color = onP1, fontWeight = FontWeight.Black, fontSize = 12.sp)
@@ -462,13 +468,15 @@ fun LiveBrochureMockup(palette: GoldenPalette) {
 
 // --- LIVE MOCKUP 4: PROMO FLYER ---
 @Composable
-fun LiveFlyerMockup(palette: GoldenPalette) {
-    val bg = palette.dominant.color
-    val band = palette.secondary.color
-    val accent = palette.accent.color
+fun LiveFlyerMockup(palette: FourColorPalette) {
+    val bg = palette.main
+    val band = palette.light
+    val accent = palette.accent
+    val dark = palette.dark
     val onBg = if (bg.luminance() > 0.45f) Color(0xFF141414) else Color.White
     val onBand = if (band.luminance() > 0.45f) Color(0xFF141414) else Color.White
     val onAccent = if (accent.luminance() > 0.45f) Color(0xFF141414) else Color.White
+    val onDark = if (dark.luminance() > 0.45f) Color(0xFF141414) else Color.White
 
     Box(modifier = Modifier.fillMaxWidth(), contentAlignment = Alignment.Center) {
         Column(
@@ -483,10 +491,10 @@ fun LiveFlyerMockup(palette: GoldenPalette) {
             Box(
                 modifier = Modifier
                     .clip(CircleShape)
-                    .background(accent)
+                    .background(dark)
                     .padding(horizontal = 12.dp, vertical = 4.dp)
             ) {
-                Text("LIMITED EDITION", color = onAccent, fontSize = 10.sp, fontWeight = FontWeight.ExtraBold)
+                Text("LIMITED EDITION", color = onDark, fontSize = 10.sp, fontWeight = FontWeight.ExtraBold)
             }
 
             Text(
