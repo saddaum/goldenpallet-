@@ -1,11 +1,13 @@
 package com.example.goldenpalette
 
+import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.OutlinedButton
@@ -51,12 +53,13 @@ fun LiveOutfitCanvas(
     val accLight = accMid.adjustBrightness(1.28f)
 
     Card(
-        shape = RoundedCornerShape(18.dp),
-        colors = CardDefaults.cardColors(containerColor = Color(0xFF18191C)),
+        shape = RoundedCornerShape(20.dp),
+        colors = CardDefaults.cardColors(containerColor = AppColors.Surface),
+        border = BorderStroke(1.dp, AppColors.Hairline),
         modifier = Modifier.fillMaxWidth()
     ) {
         Column(
-            modifier = Modifier.fillMaxWidth().padding(16.dp),
+            modifier = Modifier.fillMaxWidth().padding(12.dp),
             horizontalAlignment = Alignment.CenterHorizontally,
             verticalArrangement = Arrangement.spacedBy(12.dp)
         ) {
@@ -66,20 +69,25 @@ fun LiveOutfitCanvas(
                 verticalAlignment = Alignment.CenterVertically
             ) {
                 Text(
-                    text = "$style - Cell-Shaded",
-                    color = Color(0xFFD4AF37),
-                    fontWeight = FontWeight.Bold,
-                    fontSize = 14.sp
+                    text = style,
+                    color = AppColors.PrimaryText,
+                    fontWeight = FontWeight.Medium,
+                    fontSize = 15.sp
                 )
                 OutlinedButton(
                     onClick = onToggleSave,
-                    contentPadding = PaddingValues(horizontal = 10.dp, vertical = 2.dp),
-                    modifier = Modifier.height(30.dp)
+                    shape = RoundedCornerShape(8.dp),
+                    colors = ButtonDefaults.outlinedButtonColors(
+                        contentColor = if (isSaved) AppColors.Accent else AppColors.PrimaryText
+                    ),
+                    contentPadding = PaddingValues(horizontal = 12.dp),
+                    modifier = Modifier.height(36.dp)
                 ) {
                     Text(
-                        text = if (isSaved) "Saved" else "Save Look",
-                        fontSize = 11.sp,
-                        color = if (isSaved) Color(0xFFD4AF37) else Color.White
+                        text = if (isSaved) "Saved" else "Save look",
+                        fontSize = 12.sp,
+                        fontWeight = FontWeight.Medium,
+                        maxLines = 1
                     )
                 }
             }
@@ -87,16 +95,16 @@ fun LiveOutfitCanvas(
             Box(
                 modifier = Modifier
                     .fillMaxWidth()
-                    .height(325.dp)
-                    .clip(RoundedCornerShape(14.dp))
+                    .height(320.dp)
+                    .clip(RoundedCornerShape(8.dp))
                     .background(
                         Brush.verticalGradient(
-                            colors = listOf(Color(0xFF282A30), Color(0xFF16171B))
+                            colors = listOf(AppColors.Raised, AppColors.Surface)
                         )
                     ),
                 contentAlignment = Alignment.Center
             ) {
-                Canvas(modifier = Modifier.width(220.dp).height(305.dp)) {
+                Canvas(modifier = Modifier.width(220.dp).height(304.dp)) {
                     drawMannequinBase()
                     drawBottomAndShoes(
                         style = style,
@@ -116,25 +124,48 @@ fun LiveOutfitCanvas(
                 }
             }
 
-            // Clean 3-Column Swatch Legend with Color Names
             Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 listOf(
-                    Triple("TOP • 61.8%", palette.dominant.colorName, topMid),
-                    Triple("BOTTOM • 23.6%", palette.secondary.colorName, botMid),
-                    Triple("ACCENT • 14.6%", palette.accent.colorName, accMid)
+                    Triple("Top · 61.8%", palette.dominant.colorName, topMid),
+                    Triple("Bottom · 23.6%", palette.secondary.colorName, botMid),
+                    Triple("Accent · 14.6%", palette.accent.colorName, accMid)
                 ).forEach { (label, name, swatchColor) ->
                     Column(
-                        modifier = Modifier.weight(1f).clip(RoundedCornerShape(10.dp)).background(Color(0xFF23252A)).padding(8.dp),
+                        modifier = Modifier
+                            .weight(1f)
+                            .clip(RoundedCornerShape(8.dp))
+                            .background(AppColors.Raised)
+                            .border(1.dp, AppColors.Hairline, RoundedCornerShape(8.dp))
+                            .padding(8.dp),
                         horizontalAlignment = Alignment.CenterHorizontally,
                         verticalArrangement = Arrangement.spacedBy(4.dp)
                     ) {
-                        Box(modifier = Modifier.size(18.dp).clip(CircleShape).background(swatchColor).border(1.dp, Color.White.copy(alpha = 0.4f), CircleShape))
-                        Text(name, color = Color.White, fontSize = 11.sp, fontWeight = FontWeight.Bold, maxLines = 1, overflow = TextOverflow.Ellipsis)
-                        Text(label, color = Color.Gray, fontSize = 9.sp, fontWeight = FontWeight.SemiBold)
+                        Box(
+                            modifier = Modifier
+                                .size(16.dp)
+                                .clip(CircleShape)
+                                .background(swatchColor)
+                                .border(1.dp, AppColors.HairlineStrong, CircleShape)
+                        )
+                        Text(
+                            text = name,
+                            color = AppColors.PrimaryText,
+                            fontSize = 12.sp,
+                            lineHeight = 16.sp,
+                            fontWeight = FontWeight.Medium,
+                            maxLines = 1,
+                            overflow = TextOverflow.Ellipsis
+                        )
+                        Text(
+                            text = label,
+                            color = AppColors.SecondaryText,
+                            fontSize = 11.sp,
+                            lineHeight = 16.sp,
+                            maxLines = 1
+                        )
                     }
                 }
             }
         }
     }
 }
-

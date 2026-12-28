@@ -22,8 +22,8 @@ fun DrawScope.drawBottomAndShoes(
     val stroke = Stroke(width = 2.dp.toPx())
 
     val waistY = when (style) {
-        "Kurta Ethnic" -> h * 0.56f
-        "Formal Blazer" -> h * 0.50f
+        "Kurta ethnic" -> h * 0.56f
+        "Formal blazer" -> h * 0.50f
         else -> h * 0.455f
     }
     val ankleY = h * 0.875f
@@ -107,8 +107,8 @@ fun DrawScope.drawTopAndAccessories(
     val stroke = Stroke(width = 2.dp.toPx())
 
     val waistY = when (style) {
-        "Kurta Ethnic" -> h * 0.56f
-        "Formal Blazer" -> h * 0.50f
+        "Kurta ethnic" -> h * 0.56f
+        "Formal blazer" -> h * 0.50f
         else -> h * 0.455f
     }
 
@@ -164,7 +164,7 @@ fun DrawScope.drawTopAndAccessories(
 
     // 3. Collar, Placket, Lapels or Hoodie Details
     when (style) {
-        "Formal Blazer" -> {
+        "Formal blazer" -> {
             val shirtV = Path().apply {
                 moveTo(w * 0.43f, h * 0.165f); lineTo(w * 0.57f, h * 0.165f); lineTo(w * 0.50f, h * 0.33f); close()
             }
@@ -175,7 +175,7 @@ fun DrawScope.drawTopAndAccessories(
             drawRect(accMid, Offset(w * 0.56f, h * 0.24f), Size(w * 0.07f, h * 0.024f))
             drawRect(inkColor, Offset(w * 0.56f, h * 0.24f), Size(w * 0.07f, h * 0.024f), style = stroke)
         }
-        "Hoodie Street" -> {
+        "Hoodie street" -> {
             drawOval(topShadow, Offset(w * 0.38f, h * 0.135f), Size(w * 0.24f, h * 0.075f))
             drawOval(inkColor, Offset(w * 0.38f, h * 0.135f), Size(w * 0.24f, h * 0.075f), style = stroke)
             drawRoundRect(topShadow, Offset(w * 0.38f, h * 0.33f), Size(w * 0.24f, h * 0.09f), CornerRadius(12f, 12f))
@@ -198,7 +198,7 @@ fun DrawScope.drawTopAndAccessories(
     }
 
     // 4. Belt with Silver Buckle & Loops (14.6% Accent)
-    if (style != "Kurta Ethnic" && style != "Hoodie Street") {
+    if (style != "Kurta ethnic" && style != "Hoodie street") {
         drawRoundRect(accMid, Offset(w * 0.345f, waistY - 4f), Size(w * 0.31f, 11f), CornerRadius(3f, 3f))
         drawRoundRect(inkColor, Offset(w * 0.345f, waistY - 4f), Size(w * 0.31f, 11f), CornerRadius(3f, 3f), style = stroke)
         drawRoundRect(Color(0xFFE5E7EB), Offset(w * 0.475f, waistY - 5f), Size(w * 0.05f, 13f), CornerRadius(2f, 2f))

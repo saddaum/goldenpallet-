@@ -1,16 +1,16 @@
 # Golden Palette
 
-Android app (Kotlin + Jetpack Compose) that turns one colour into a ready-to-use palette and outfit looks.
+Android app (Kotlin + Jetpack Compose) that turns one color into a ready-to-use palette and outfit looks.
 
 ## Features
 
-- **Design Live** — pick any colour (2D pad, hue slider, or HEX/name input) and get the 4-colour golden-angle palette from the reel rule:
-  - **Main** — your base colour
+- **Palette** — pick any color (2D pad, hue slider, or hex/name input) and get the 4-color golden-angle palette from the reel rule:
+  - **Main** — your base color
   - **Accent** — hue − 137.5°, brightness 95% (use only on clickable things)
   - **Light** — saturation × 0.382, brightness 81%
   - **Dark** — brightness × 0.382
-  - Tap any swatch to copy its HEX. Live mockups preview the palette on Web, Mobile App, Brochure and Flyer layouts.
-- **Clothes Live** — scan face/wrist with the camera or pick Warm / Cool / Neutral undertone, browse curated outfits by occasion, preview them on a 3D-style mannequin, swap the bottom, save looks, and see the 61.8% / 23.6% / 14.6% golden-ratio outfit breakdown.
+  - Tap any swatch to copy its hex. Live mockups preview the palette on web, mobile app, brochure and flyer layouts.
+- **Outfits** — scan face/wrist with the camera or pick Warm / Cool / Neutral undertone, browse curated outfits by occasion, preview them on a mannequin, swap the bottom, save looks, and see the 61.8% / 23.6% / 14.6% golden-ratio outfit breakdown.
 
 ## Install on Android (Termux / phone)
 
@@ -26,15 +26,21 @@ You can also download the debug APK from the **Actions** tab → latest successf
 - To publish a downloadable APK, push a version tag:
 
 ```bash
-git tag v1.0
-git push origin v1.0
+git tag v1.1
+git push origin v1.1
 ```
 
-The workflow builds the APK and creates a GitHub Release with `GoldenPalette-v1.0.apk` attached.
+The workflow builds the APK and creates a GitHub Release with `GoldenPalette-v1.1.apk` attached.
 
 ## Project layout
 
-- `app/src/main/java/com/example/goldenpalette/colorlogic.kt` — colour maths, 4-colour rule, swatch cards
-- `Designstudioscreen.kt` — colour picker, palette card, live mockups
+- `app/src/main/java/com/example/goldenpalette/Theme.kt` — warm graphite palette, Instrument Sans typography, shared components
+- `colorlogic.kt` — color math, 4-color rule, swatch cards
+- `Designstudioscreen.kt` — color picker, palette card, live mockups
 - `ClothesStudioScreen.kt`, `ClothesData.kt`, `OutfitCanvas3D.kt`, `mannequin/` — outfit studio
-- `MainActivity.kt` — theme and bottom tabs
+- `MainActivity.kt` — app shell and bottom tabs
+
+---
+
+UI pass guided by [unslop](https://github.com/heydamir/unslop) by Damir Sokolovsky (@heydamir), CC BY 4.0.
+Typeface: [Instrument Sans](https://fonts.google.com/specimen/Instrument+Sans), SIL Open Font License 1.1.

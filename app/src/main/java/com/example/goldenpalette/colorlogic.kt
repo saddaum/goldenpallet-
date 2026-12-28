@@ -8,6 +8,7 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material3.LocalTextStyle
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
@@ -49,7 +50,7 @@ fun hsvToColor(hue: Float, sat: Float, value: Float): Color {
     return Color(c)
 }
 
-// Golden-angle 4-colour rule: accent = hue - 137.5 at 95% brightness,
+// Golden-angle 4-color rule: accent = hue - 137.5 at 95% brightness,
 // light = saturation x 0.382 at 81% brightness, dark = brightness x 0.382.
 fun generateFourColorPalette(baseColor: Color): FourColorPalette {
     val hsv = FloatArray(3)
@@ -88,18 +89,18 @@ fun parseColorInput(input: String): Color? {
 }
 
 fun getApproximateColorName(hue: Float, sat: Float, value: Float): String {
-    if (value < 0.15f) return "Charcoal Black"
-    if (sat < 0.12f && value > 0.85f) return "Off-White"
-    if (sat < 0.15f) return "Slate Grey"
+    if (value < 0.15f) return "Charcoal black"
+    if (sat < 0.12f && value > 0.85f) return "Off-white"
+    if (sat < 0.15f) return "Slate grey"
     return when {
         hue < 15f || hue >= 345f -> "Red"
-        hue < 40f -> "Terracotta / Orange"
-        hue < 65f -> "Gold / Mustard"
+        hue < 40f -> "Terracotta / orange"
+        hue < 65f -> "Gold / mustard"
         hue < 160f -> "Green"
         hue < 200f -> "Teal"
         hue < 255f -> "Blue"
         hue < 290f -> "Purple"
-        else -> "Rose / Magenta"
+        else -> "Rose / magenta"
     }
 }
 
@@ -121,10 +122,10 @@ fun generateGoldenPaletteFromColor(
     if (isClothesMode && useWearableNeutrals) {
         if (v < 0.55f) {
             secondaryColor = Color(0xFFEFECE6)
-            secondaryName = "Off-White Chino"
+            secondaryName = "Off-white chino"
         } else {
             secondaryColor = Color(0xFF2B2D2F)
-            secondaryName = "Charcoal Trouser"
+            secondaryName = "Charcoal trouser"
         }
     } else {
         val secHue = (h + 30f) % 360f
@@ -139,21 +140,21 @@ fun generateGoldenPaletteFromColor(
     return GoldenPalette(
         dominant = GoldenColorSlot(
             percentageLabel = "61.8%",
-            roleLabel = if (isClothesMode) "Shirt / Kurta (Dominant)" else "Primary Background / Base",
+            roleLabel = if (isClothesMode) "Shirt / kurta (dominant)" else "Primary background / base",
             colorName = dominantName,
             color = baseColor,
             weight = 0.618f
         ),
         secondary = GoldenColorSlot(
             percentageLabel = "23.6%",
-            roleLabel = if (isClothesMode) "Trousers / Chinos" else "Cards / Secondary Surface",
+            roleLabel = if (isClothesMode) "Trousers / chinos" else "Cards / secondary surface",
             colorName = secondaryName,
             color = secondaryColor,
             weight = 0.236f
         ),
         accent = GoldenColorSlot(
             percentageLabel = "14.6%",
-            roleLabel = if (isClothesMode) "Shoes / Watch / Accent" else "CTA Buttons / Highlights",
+            roleLabel = if (isClothesMode) "Shoes / watch / accent" else "CTA buttons / highlights",
             colorName = accentName,
             color = accentColor,
             weight = 0.146f
@@ -165,28 +166,28 @@ fun generateGoldenPaletteFromColor(
 fun FourColorPaletteCard(palette: FourColorPalette) {
     val context = LocalContext.current
     val slots = listOf(
-        Triple("MAIN", "Base / background", palette.main),
-        Triple("ACCENT", "Clickable things only", palette.accent),
-        Triple("LIGHT", "Cards / soft surfaces", palette.light),
-        Triple("DARK", "Shadows / dark surfaces", palette.dark)
+        Triple("Main", "Base / background", palette.main),
+        Triple("Accent", "Clickable things only", palette.accent),
+        Triple("Light", "Cards / light surfaces", palette.light),
+        Triple("Dark", "Shadows / dark surfaces", palette.dark)
     )
 
     Column(
         modifier = Modifier
             .fillMaxWidth()
-            .clip(RoundedCornerShape(16.dp))
+            .clip(RoundedCornerShape(20.dp))
     ) {
         slots.forEach { (role, usage, color) ->
-            val textColor = if (color.luminance() > 0.45f) Color(0xFF181818) else Color.White
+            val textColor = if (color.luminance() > 0.45f) AppColors.OnColorDark else AppColors.OnColorLight
             Row(
                 modifier = Modifier
                     .fillMaxWidth()
-                    .height(68.dp)
+                    .height(64.dp)
                     .background(color)
                     .clickable {
                         val hex = color.toHexString()
                         val clipboard = context.getSystemService(Context.CLIPBOARD_SERVICE) as ClipboardManager
-                        clipboard.setPrimaryClip(ClipData.newPlainText("Color HEX", hex))
+                        clipboard.setPrimaryClip(ClipData.newPlainText("Color hex", hex))
                         Toast.makeText(context, "Copied $hex", Toast.LENGTH_SHORT).show()
                     }
                     .padding(horizontal = 16.dp),
@@ -198,31 +199,26 @@ fun FourColorPaletteCard(palette: FourColorPalette) {
                         text = role,
                         color = textColor,
                         fontSize = 15.sp,
-                        fontWeight = FontWeight.Bold,
+                        lineHeight = 20.sp,
+                        fontWeight = FontWeight.Medium,
                         maxLines = 1
                     )
                     Text(
                         text = usage,
                         color = textColor.copy(alpha = 0.75f),
-                        fontSize = 11.sp,
+                        fontSize = 12.sp,
+                        lineHeight = 16.sp,
                         maxLines = 1
                     )
                 }
 
-                Column(horizontalAlignment = Alignment.End) {
-                    Text(
-                        text = color.toHexString(),
-                        color = textColor,
-                        fontSize = 14.sp,
-                        fontWeight = FontWeight.Bold
-                    )
-                    Text(
-                        text = "TAP TO COPY",
-                        color = textColor.copy(alpha = 0.7f),
-                        fontSize = 9.sp,
-                        fontWeight = FontWeight.SemiBold
-                    )
-                }
+                Text(
+                    text = color.toHexString(),
+                    style = LocalTextStyle.current.copy(fontFeatureSettings = "tnum", lineHeight = 18.sp),
+                    color = textColor,
+                    fontSize = 13.sp,
+                    fontWeight = FontWeight.Medium
+                )
             }
         }
     }
@@ -236,63 +232,52 @@ fun GoldenRatioProportionCard(palette: GoldenPalette) {
     Column(
         modifier = Modifier
             .fillMaxWidth()
-            .clip(RoundedCornerShape(16.dp))
+            .height(360.dp)
+            .clip(RoundedCornerShape(20.dp))
     ) {
         slots.forEach { slot ->
-            val textColor = if (slot.color.luminance() > 0.45f) Color(0xFF181818) else Color.White
-            val blockHeight = when (slot.percentageLabel) {
-                "61.8%" -> 175.dp
-                "23.6%" -> 92.dp
-                else -> 74.dp
-            }
-
+            val textColor = if (slot.color.luminance() > 0.45f) AppColors.OnColorDark else AppColors.OnColorLight
             Row(
                 modifier = Modifier
                     .fillMaxWidth()
-                    .height(blockHeight)
+                    .weight(slot.weight)
                     .background(slot.color)
                     .clickable {
                         val hex = slot.color.toHexString()
                         val clipboard = context.getSystemService(Context.CLIPBOARD_SERVICE) as ClipboardManager
-                        clipboard.setPrimaryClip(ClipData.newPlainText("Color HEX", hex))
+                        clipboard.setPrimaryClip(ClipData.newPlainText("Color hex", hex))
                         Toast.makeText(context, "Copied $hex", Toast.LENGTH_SHORT).show()
                     }
-                    .padding(horizontal = 16.dp, vertical = 10.dp),
+                    .padding(horizontal = 16.dp, vertical = 4.dp),
                 horizontalArrangement = Arrangement.SpaceBetween,
                 verticalAlignment = Alignment.CenterVertically
             ) {
                 Column(modifier = Modifier.weight(1f)) {
                     Text(
-                        text = "${slot.percentageLabel} • ${slot.roleLabel}",
+                        text = "${slot.percentageLabel} · ${slot.roleLabel}",
+                        style = LocalTextStyle.current.copy(fontFeatureSettings = "tnum"),
                         color = textColor.copy(alpha = 0.85f),
                         fontSize = 12.sp,
-                        fontWeight = FontWeight.Medium,
+                        lineHeight = 16.sp,
                         maxLines = 1
                     )
-                    Spacer(modifier = Modifier.height(2.dp))
                     Text(
                         text = slot.colorName,
                         color = textColor,
-                        fontSize = 17.sp,
-                        fontWeight = FontWeight.Bold,
+                        fontSize = 14.sp,
+                        lineHeight = 20.sp,
+                        fontWeight = FontWeight.Medium,
                         maxLines = 1
                     )
                 }
 
-                Column(horizontalAlignment = Alignment.End) {
-                    Text(
-                        text = slot.color.toHexString(),
-                        color = textColor,
-                        fontSize = 15.sp,
-                        fontWeight = FontWeight.Bold
-                    )
-                    Text(
-                        text = "TAP TO COPY",
-                        color = textColor.copy(alpha = 0.7f),
-                        fontSize = 9.sp,
-                        fontWeight = FontWeight.SemiBold
-                    )
-                }
+                Text(
+                    text = slot.color.toHexString(),
+                    style = LocalTextStyle.current.copy(fontFeatureSettings = "tnum", lineHeight = 18.sp),
+                    color = textColor,
+                    fontSize = 13.sp,
+                    fontWeight = FontWeight.Medium
+                )
             }
         }
     }
